@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RandomTube</span></title>
+    <style>
+        .header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header img {
+            height: 10px;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            align-items: center;
+            background-color: #09080a;
+            color: white;
+        }
+
+        .centered-box {
+            background-color: #1c1a20;
+            border: 2px solid #333;
+            flex: 1;
+            max-width: 620px;
+            padding: 20px;
+            perspective: 800px; 
+        }
+
+        button {
+            background-color: #910303;
+            color: white;
+            border: 2px solid #2c0303;
+            padding: 10px 20px;
+            font-family: Comic Sans MS;
+            font-size: 16px;
+            cursor: pointer;
+            align-items: center;
+
+            transform-style: preserve-3d;
+            will-change: transform;
+
+            transition: transform 0.1s ease-out, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #501414;
+            border-color: #4e1616;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.342);
+        }
+
+        button:active {
+            background-color: #360a0a;
+            border-color: #360c0c;
+            /* Pushes the entire button slightly down/back on click */
+            transform: scale(0.95) translateZ(-5px) !important;
+        }
+
+        .layout {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .filters {
+            background-color: #1c1a20;
+            border: 2px solid #333;
+            padding: 20px;
+            text-align: left;
+            width: 200px;
+        }
+
+        .filters label {
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 4px;
+        }
+
+        .filters select {
+            width: 100%;
+            padding: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+
+    <aside class="filters">
+        <h2>Filters</h2>
+        <p>More filters will show less videos and more "video not found" messages.</p>
+
+        <label for="date-filter">Uploaded</label>
+        <select id="date-filter">
+            <option value="2006,now">Any time</option>
+            <option value="2006,2010">2006 to 2010</option>
+            <option value="2011,2015">2011 to 2015</option>
+            <option value="2016,2020">2016 to 2020</option>
+            <option value="2021,now">2021 to now</option>
+        </select>
+
+        <label for="lang-filter">Language</label>
+        <select id="lang-filter">
+            <option value="">Any language</option>
+            <option value="en">English</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="pt">Portuguese</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="hi">Hindi</option>
+        </select>
+
+        <label for="genre-filter">Genre</label>
+        <select id="genre-filter">
+            <option value="">Any genre</option>
+            <option value="10">Music</option>
+            <option value="20">Gaming</option>
+            <option value="23">Comedy</option>
+            <option value="24">Entertainment</option>
+            <option value="27">Education</option>
+            <option value="28">Science and tech</option>
+            <option value="17">Sports</option>
+            <option value="22">People and blogs</option>
+            <option value="26">How-to and style</option>
+            <option value="19">Travel</option>
+        </select>
+
+        <p>Note: The filters are not guaranteed to work perfectly due to limitations in the youtube api. so yeah.</p>
+    </aside>
+<div class="centered-box">
+    <img src="randomtube.png" alt="RandomTube Logo" class="logo" style="height: 50px;">
+    <h1>Welcome to <b>Random<span style="color: #b80000;">Tube</span></b></h1>
+    <p>Click the button below to watch a random video!</p>
+    <div id="video-container">
+        <iframe id="random-video" width="560" height="315" padding=10,10 src="" frameborder="0" allowfullscreen></iframe>
+        <p id="view-count"></p>
+    </div>
+    <button id="rabbit-hole-btn">Go down the rabbit hole.</button>
+    <footer>
+    <p> <span style="color: #b80000;">RandomTube</span> <span style="color: #7a7681;">is a project by Rosary Digital</span></p>
+</footer>
+</div>
+
+<script>
+    const player = document.getElementById('random-video');
+    const btn = document.getElementById('rabbit-hole-btn');
+    const viewText = document.getElementById('view-count');
+
+    btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        
+        // find center
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        // get crusor distance
+        const percentX = (e.clientX - centerX) / (rect.width / 2);
+        const percentY = (e.clientY - centerY) / (rect.height / 2);
+        
+        // Mmax angle
+        const maxTilt = 6; 
+        
+        const rotateX = percentY * maxTilt;    
+        const rotateY = -percentX * maxTilt;   
+        btn.style.transform = `scale(1.05) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    // Reset the button positioning cleanly when leaving the button area
+    btn.addEventListener('mouseleave', () => {
+        btn.style.transform = 'scale(1) rotateX(0deg) rotateY(0deg)';
+    });
+
+    const API_KEY = "insert key here";
+
+
+    function randomQuery() {
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        let q = "";
+        for (let i = 0; i < 3; i++) {
+            q += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return q;
+    }
+
+    function randomDateWindow() {
+        const [startYear, endYear] = document.getElementById('date-filter').value.split(",");
+        const start = new Date(startYear + "-01-01").getTime();
+        const end = endYear === "now"
+            ? Date.now() - 3 * 24 * 60 * 60 * 1000
+            : new Date(endYear + "-12-31").getTime();
+        const from = start + Math.random() * (end - start);
+        const to = from + 3 * 24 * 60 * 60 * 1000;
+        return [new Date(from).toISOString(), new Date(to).toISOString()];
+    }
+
+    async function findSmallVideo() {
+        // Question 1: find 50 videos
+        const [after, before] = randomDateWindow();
+        const searchUrl = "https://www.googleapis.com/youtube/v3/search"
+            + "?part=id&type=video&maxResults=50"
+            + "&q=" + randomQuery()
+            + "&publishedAfter=" + encodeURIComponent(after)
+            + "&publishedBefore=" + encodeURIComponent(before)
+            + "&key=" + API_KEY;
+        const language = document.getElementById('lang-filter').value;
+        const genre = document.getElementById('genre-filter').value;
+        let finalUrl = searchUrl;
+        if (language) finalUrl += "&relevanceLanguage=" + language;
+        if (genre) finalUrl += "&videoCategoryId=" + genre;
+        const searchData = await (await fetch(finalUrl)).json();
+
+        // Pull just the video IDs out of the results
+        const ids = searchData.items.map(item => item.id.videoId);
+
+        // Question 2: get statistics for those IDs
+        const statsUrl = "https://www.googleapis.com/youtube/v3/videos"
+            + "?part=statistics,status&id=" + ids.join(",") + "&key=" + API_KEY;
+        const statsData = await (await fetch(statsUrl)).json();
+
+        // Keep only videos under 100,000 views
+        const small = statsData.items.filter(v =>
+            Number(v.statistics.viewCount) < 100000 &&
+            v.status.madeForKids === false
+        );
+
+        if (small.length === 0) {
+            return null;
+        }
+        const pick = small[Math.floor(Math.random() * small.length)];
+        return { id: pick.id, viewCount: pick.statistics.viewCount };
+    }
+
+    btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        btn.textContent = "Digging...";
+
+        try {
+            const id = await findSmallVideo();
+            if (id) {
+                player.src = "https://www.youtube.com/embed/" + id.id;
+                document.getElementById('view-count').textContent = "View Count: " + id.viewCount;
+            } else {
+                alert("Nothing found this time. Try again!");
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Something went wrong. Check the console.");
+        } finally {
+            btn.textContent = "Go down the rabbit hole.";
+            btn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
