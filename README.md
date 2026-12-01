@@ -1,7 +1,7 @@
 
 # RandomTube
 
-RandomTube is a simple web page that lets you discover random, hidden videos on YouTube with under 100,000 views. I made this in an hour so it probably isn't amazing. Fun tiny project to pratice CSS, JS, and HTML
+RandomTube is a simple web page that lets you discover random, hidden videos on YouTube with under 100,000 views. I made this in an hour so it probably isn't amazing. Fun tiny project to pratice CSS, JS, and HTML (yes I know it's bad practice to put it all in one file, hush, i just didn't care.)
 
 ## I AM NOT RESPONSIBLE FOR ANY WEIRD VIDEOS THAT MAY SHOW UP!!
 
@@ -29,6 +29,3 @@ This project connects directly to the YouTube Data API v3 to search for content 
 (If it's not working try using live server in vscode by Ritwick Dey)
 
 --Created by Rosary Digital# randomtube
-# randomtube
-# randomtube
-# randomtube
